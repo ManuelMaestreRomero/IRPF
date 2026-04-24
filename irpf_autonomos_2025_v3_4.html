@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRPF Autónomos 2025</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #F7F6F3;
+    --surface: #FFFFFF;
+    --surface2: #F0EEE9;
+    --border: #E2DED7;
+    --border2: #CCC8BF;
+    --text: #1A1714;
+    --text2: #7A7268;
+    --text3: #B0A99F;
+    --green: #1A6B4A;
+    --green-bg: #EAF3EE;
+    --red: #B83A1E;
+    --red-bg: #FAEAE6;
+    --amber: #92580A;
+    --amber-bg: #FEF3E2;
+    --blue: #1A4E7A;
+    --blue-bg: #E8F0F8;
+    --accent: #2B5C3F;
+    --radius: 5px;
+    --radius-lg: 10px;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); font-size: 13px; color: var(--text); background: var(--bg); min-height: 100vh; }
+
+  .layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar { background: var(--text); color: #F7F6F3; padding: 24px 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .sidebar-header { padding: 0 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px; }
+  .sidebar-header h1 { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.4; }
+  .sidebar-header p { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 4px; font-family: var(--mono); }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 20px; cursor: pointer; font-size: 12px; color: rgba(255,255,255,0.55); transition: all 0.15s; border-left: 2px solid transparent; }
+  .nav-item:hover { color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.06); }
+  .nav-item.active { color: #F7F6F3; background: rgba(255,255,255,0.1); border-left-color: #7EC8A0; }
+  .nav-item .nav-num { font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,0.25); width: 16px; }
+  .nav-section { font-size: 10px; color: rgba(255,255,255,0.25); padding: 16px 20px 6px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .sidebar-footer { padding: 16px 20px 0; margin-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 10px; color: rgba(255,255,255,0.25); line-height: 1.6; font-family: var(--mono); }
+
+  /* MAIN */
+  .main { padding: 32px 40px; max-width: 820px; }
+  .page-header { margin-bottom: 28px; }
+  .page-header h2 { font-size: 20px; font-weight: 600; }
+  .page-header p { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* IMPORT ZONE */
+  .import-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .import-card { border: 1.5px dashed var(--border2); border-radius: var(--radius-lg); padding: 20px; cursor: pointer; transition: all 0.2s; position: relative; background: var(--surface); }
+  .import-card:hover { border-color: var(--accent); background: var(--green-bg); }
+  .import-card.loaded { border-style: solid; border-color: var(--green); background: var(--green-bg); }
+  .import-card.loading { border-color: var(--amber); background: var(--amber-bg); }
+  .import-card input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .import-card-icon { font-size: 24px; margin-bottom: 8px; }
+  .import-card h3 { font-size: 13px; font-weight: 500; }
+  .import-card p { font-size: 11px; color: var(--text2); margin-top: 4px; line-height: 1.5; }
+  .import-card .status { font-size: 11px; font-family: var(--mono); margin-top: 8px; }
+  .import-card.loaded .status { color: var(--green); }
+  .import-card.loading .status { color: var(--amber); }
+  .import-progress { margin-top: 6px; height: 2px; background: var(--border); border-radius: 1px; overflow: hidden; display: none; }
+  .import-progress-bar { height: 100%; background: var(--amber); width: 0%; transition: width 0.3s; border-radius: 1px; }
+  .import-card.loading .import-progress { display: block; }
+  .extracted-preview { background: var(--surface2); border-radius: var(--radius); padding: 10px 12px; margin-top: 10px; font-size: 11px; font-family: var(--mono); color: var(--text2); max-height: 80px; overflow-y: auto; line-height: 1.6; display: none; }
+  .import-card.loaded .extracted-preview { display: block; }
+
+  /* FORM ELEMENTS */
+  .block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 14px; }
+  .block-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text2); margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .block-title .ref { font-size: 10px; font-family: var(--mono); color: var(--text3); font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  @media(max-width:700px) { .grid2,.grid3{grid-template-columns:1fr;} .import-grid{grid-template-columns:1fr;} .layout{grid-template-columns:1fr;} .sidebar{height:auto;position:static;} }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; color: var(--text2); font-weight: 500; }
+  .field input, .field select { height: 34px; padding: 0 10px; border: 1px solid var(--border2); border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 13px; font-family: var(--sans); transition: border 0.15s; }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+  .field input.auto-filled { background: #FFFBEA; border-color: #D4A847; }
+
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; font-size: 12px; border-bottom: 1px solid var(--border); gap: 12px; }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-row span { flex: 1; color: var(--text2); }
+  .toggle { position: relative; width: 34px; height: 18px; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider-toggle { position: absolute; inset: 0; border-radius: 18px; background: var(--border2); cursor: pointer; transition: background 0.2s; }
+  .slider-toggle::before { content: ''; position: absolute; width: 12px; height: 12px; border-radius: 50%; background: white; top: 3px; left: 3px; transition: transform 0.2s; }
+  .toggle input:checked + .slider-toggle { background: var(--green); }
+  .toggle input:checked + .slider-toggle::before { transform: translateX(16px); }
+
+  .btn { padding: 8px 18px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--surface); color: var(--text); font-size: 12px; cursor: pointer; font-family: var(--sans); font-weight: 500; transition: all 0.15s; }
+  .btn:hover { background: var(--surface2); }
+  .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-group { display: flex; gap: 8px; margin-top: 16px; }
+  .btn-sm { padding: 5px 12px; font-size: 11px; }
+
+  /* ALERTS */
+  .alert { padding: 10px 14px; border-radius: var(--radius); font-size: 12px; margin: 10px 0; line-height: 1.6; }
+  .alert-info { background: var(--blue-bg); color: var(--blue); border-left: 3px solid #5A9ED4; }
+  .alert-warn { background: var(--amber-bg); color: var(--amber); border-left: 3px solid #D4A847; }
+  .alert-green { background: var(--green-bg); color: var(--green); border-left: 3px solid #4CAF82; }
+  .alert-red { background: var(--red-bg); color: var(--red); border-left: 3px solid #D4714A; }
+
+  /* RESULTADOS */
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 12px 0; }
+  .metric { background: var(--surface2); border-radius: var(--radius); padding: 12px 14px; border: 1px solid var(--border); }
+  .metric .label { font-size: 10px; color: var(--text2); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .metric .value { font-size: 17px; font-weight: 600; font-family: var(--mono); }
+
+  .result-table { width: 100%; margin: 12px 0; }
+  .result-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px; gap: 12px; }
+  .result-row:last-child { border-bottom: none; }
+  .result-row.total { font-weight: 600; font-size: 14px; padding: 12px 0; border-bottom: none; }
+  .result-row.section-header { font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text2); background: var(--surface2); padding: 6px 8px; margin: 4px -8px; border-radius: var(--radius); border: none; }
+  .result-row .lbl { color: var(--text2); flex: 1; }
+  .result-row .val { font-family: var(--mono); white-space: nowrap; font-size: 12px; }
+  .c-green { color: var(--green); }
+  .c-red { color: var(--red); }
+  .c-muted { color: var(--text3); }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+
+  .limit-bar-wrap { margin: 6px 0 2px; }
+  .limit-bar-bg { height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
+  .limit-bar-fill { height: 100%; border-radius: 2px; background: var(--green); transition: width 0.4s; }
+  .limit-bar-fill.over { background: var(--red); }
+  .limit-label { font-size: 10px; color: var(--text3); margin-top: 3px; font-family: var(--mono); }
+
+  .trimestre-card { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 12px; background: var(--surface); }
+  .trimestre-card h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text2); margin-bottom: 14px; }
+
+  .resultado-final { border: 2px solid var(--text); border-radius: var(--radius-lg); padding: 20px 24px; margin-top: 16px; display: flex; align-items: center; justify-content: space-between; background: var(--surface); }
+  .resultado-final .rf-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+  .resultado-final .rf-value { font-size: 28px; font-weight: 600; font-family: var(--mono); }
+  .resultado-final.ingreso { border-color: var(--red); background: var(--red-bg); }
+  .resultado-final.devolucion { border-color: var(--green); background: var(--green-bg); }
+
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(0,0,0,0.1); border-top-color: var(--amber); border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .api-key-bar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+  .api-key-bar label { font-size: 11px; color: var(--text2); white-space: nowrap; font-weight: 500; }
+  .api-key-bar input { flex: 1; height: 32px; padding: 0 10px; border: 1px solid var(--border2); border-radius: var(--radius); font-size: 12px; font-family: var(--mono); background: var(--surface); color: var(--text); }
+  .api-key-bar input:focus { outline: none; border-color: var(--accent); }
+  .api-status { font-size: 10px; font-family: var(--mono); white-space: nowrap; }
+  .api-status.ok { color: var(--green); }
+  .api-status.err { color: var(--red); }
+
+  /* COMPARATIVA */
+  .comparativa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  .comp-card { border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; background: var(--surface); }
+  .comp-card.winner { border-color: var(--green); background: var(--green-bg); }
+  .comp-card.loser { opacity: 0.7; }
+  .comp-card h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text2); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+  .comp-card .resultado-num { font-size: 26px; font-weight: 600; font-family: var(--mono); }
+  .comp-card .ahorro { font-size: 12px; color: var(--green); font-weight: 500; margin-top: 6px; }
+  .recomendacion { border: 2px solid var(--green); border-radius: var(--radius-lg); padding: 16px 20px; background: var(--green-bg); margin: 16px 0; display: flex; align-items: center; gap: 16px; }
+  .recomendacion .icon { font-size: 24px; }
+  .recomendacion .texto h4 { font-size: 13px; font-weight: 600; color: var(--green); }
+  .recomendacion .texto p { font-size: 12px; color: var(--text2); margin-top: 3px; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-header">
+      <h1>IRPF Autónomos<br>Estimación Directa</h1>
+      <p>Ejercicio 2025 · Régimen común</p>
+    </div>
+    <div class="nav-section">Entrada de datos</div>
+    <div class="nav-item active" onclick="showTab('importar')"><span class="nav-num">01</span>Importar ficheros</div>
+    <div class="nav-item" onclick="showTab('datos')"><span class="nav-num">02</span>Datos del cliente</div>
+    <div class="nav-item" onclick="showTab('pyg')"><span class="nav-num">03</span>PyG / Ingresos</div>
+    <div class="nav-section">Cálculos</div>
+    <div class="nav-item" onclick="showTab('mod130')"><span class="nav-num">04</span>Modelo 130</div>
+    <div class="nav-item" onclick="showTab('deducciones')"><span class="nav-num">05</span>Deducciones</div>
+    <div class="nav-item" onclick="showTab('conyuge')"><span class="nav-num">06</span>Datos del cónyuge</div>
+    <div class="nav-item" onclick="showTab('declaracion')"><span class="nav-num">07</span>Declaración anual</div>
+    <div class="sidebar-footer">
+      Andalucía · Régimen común<br>
+      Arts. 63–66, 81, 81bis LIRPF<br>
+      DL 1/2018 Junta Andalucía
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- API KEY -->
+    <div class="api-key-bar">
+      <label>API Key Anthropic</label>
+      <input type="password" id="api_key" placeholder="sk-ant-..." oninput="checkApiKey()">
+      <span class="api-status" id="api-status">Sin configurar</span>
+    </div>
+
+    <!-- TAB 1: IMPORTAR -->
+    <div id="tab-importar" class="section active">
+      <div class="page-header">
+        <h2>Importar ficheros</h2>
+        <p>Sube el PDF de la AEAT y/o el Excel de Cegid. Claude extraerá los datos automáticamente.</p>
+      </div>
+
+      <div class="import-grid">
+        <div class="import-card" id="card-pdf">
+          <input type="file" accept=".pdf" onchange="handlePDF(event)">
+          <div class="import-card-icon">📄</div>
+          <h3>Declaración / Borrador AEAT</h3>
+          <p>PDF de renta presentada o borrador. Se extraen datos personales, familiares, rentas, retenciones y deducciones.</p>
+          <div class="status" id="status-pdf">Haz clic o arrastra el fichero</div>
+          <div class="import-progress"><div class="import-progress-bar" id="prog-pdf"></div></div>
+          <div class="extracted-preview" id="preview-pdf"></div>
+        </div>
+
+        <div class="import-card" id="card-pyg">
+          <input type="file" accept=".xlsx,.xls,.csv" onchange="handlePyG(event)">
+          <div class="import-card-icon">📊</div>
+          <h3>Cuenta de resultados (Cegid)</h3>
+          <p>Excel exportado de Cegid con columnas mensuales. Se extraen ingresos y gastos por epígrafe fiscal.</p>
+          <div class="status" id="status-pyg">Haz clic o arrastra el fichero</div>
+          <div class="import-progress"><div class="import-progress-bar" id="prog-pyg"></div></div>
+          <div class="extracted-preview" id="preview-pyg"></div>
+        </div>
+      </div>
+
+      <div class="alert alert-info">Los ficheros se procesan localmente vía API de Anthropic usando tu API key. No se envían a ningún servidor externo salvo la API de Claude para la extracción de datos.</div>
+
+      <div id="import-log" style="margin-top:12px;"></div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="showTab('datos')">Revisar datos extraídos →</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: DATOS CLIENTE -->
+    <div id="tab-datos" class="section">
+      <div class="page-header">
+        <h2>Datos del cliente</h2>
+        <p>Los campos en amarillo han sido rellenados automáticamente desde el PDF. Verifica y corrige si es necesario.</p>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Identificación <span class="ref">Epígrafe, modalidad</span></div>
+        <div class="grid3">
+          <div class="field"><label>NIF</label><input id="nif" type="text" placeholder="12345678A"></div>
+          <div class="field"><label>Nombre</label><input id="nombre" type="text" placeholder="Apellidos, Nombre"></div>
+          <div class="field"><label>Ejercicio</label><input id="ejercicio" type="number" value="2025"></div>
+        </div>
+        <div class="grid3">
+          <div class="field"><label>Modalidad estimación</label>
+            <select id="modalidad"><option value="simplificada">Directa simplificada</option><option value="normal">Directa normal</option></select>
+          </div>
+          <div class="field"><label>Epígrafe IAE</label><input id="epigrafe" type="text" placeholder="ej. 761"></div>
+          <div class="field"><label>% retención clientes</label><input id="retencion_clientes" type="number" value="15" step="0.5"></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Situación personal <span class="ref">Arts. 57–59 LIRPF</span></div>
+        <div class="grid3">
+          <div class="field"><label>Estado civil</label>
+            <select id="estado_civil" onchange="actualizarFormulario()">
+              <option value="soltero">Soltero/a</option><option value="casado">Casado/a</option>
+              <option value="separado">Separado/a</option><option value="viudo">Viudo/a</option>
+            </select>
+          </div>
+          <div class="field"><label>Edad</label><input id="edad" type="number" value="40"></div>
+          <div class="field"><label>Discapacidad</label>
+            <select id="discapacidad"><option value="0">Sin discapacidad</option><option value="33">33%–64%</option><option value="65">65% o más</option></select>
+          </div>
+        </div>
+        <div id="bloque-conyuge" style="display:none;">
+          <div style="height:1px;background:var(--border);margin:10px 0;"></div>
+          <div class="grid3">
+            <div class="field"><label>Tributación</label>
+              <select id="tributacion"><option value="individual">Individual</option><option value="conjunta">Conjunta</option></select>
+            </div>
+            <div class="field"><label>Rentas cónyuge (€)</label><input id="rentas_conyuge" type="number" value="0"></div>
+            <div class="field"><label>Discapacidad cónyuge</label>
+              <select id="discapacidad_conyuge"><option value="0">Sin discapacidad</option><option value="33">33%–64%</option><option value="65">65% o más</option></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Descendientes y ascendientes <span class="ref">Arts. 58–59 LIRPF</span></div>
+        <div id="hijos-container"></div>
+        <button class="btn btn-sm" onclick="addHijo()" style="margin-bottom:12px;">+ Añadir descendiente</button>
+        <div style="height:1px;background:var(--border);margin:10px 0;"></div>
+        <div class="grid3">
+          <div class="field"><label>Ascendientes >65 años</label><input id="asc_65" type="number" value="0" min="0"></div>
+          <div class="field"><label>Ascendientes >75 años</label><input id="asc_75" type="number" value="0" min="0"></div>
+          <div class="field"><label>Ascendientes discapacitados</label><input id="asc_disc" type="number" value="0" min="0"></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Otras rentas <span class="ref">Trabajo, capital, ganancias</span></div>
+        <div class="grid3">
+          <div class="field"><label>Rendimientos trabajo (€)</label><input id="rend_trabajo" type="number" value="0"></div>
+          <div class="field"><label>Retenciones trabajo (€)</label><input id="ret_trabajo" type="number" value="0"></div>
+          <div class="field"><label>Capital mobiliario (€)</label><input id="cap_mob" type="number" value="0"></div>
+        </div>
+        <div class="grid3">
+          <div class="field"><label>Ret. capital mobiliario (€)</label><input id="ret_cap_mob" type="number" value="0"></div>
+          <div class="field"><label>Capital inmobiliario (€)</label><input id="cap_inmob" type="number" value="0"></div>
+          <div class="field"><label>Ganancias patrimoniales (€)</label><input id="ganancias" type="number" value="0"></div>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn" onclick="showTab('importar')">← Atrás</button>
+        <button class="btn btn-primary" onclick="showTab('pyg')">PyG / Ingresos →</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: PyG -->
+    <div id="tab-pyg" class="section">
+      <div class="page-header">
+        <h2>PyG / Ingresos</h2>
+        <p>Datos extraídos de Cegid o introducidos manualmente. Acumulados del período.</p>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Período <span class="ref">Modelo 130 trimestral</span></div>
+        <div class="grid3">
+          <div class="field"><label>Meses incluidos</label>
+            <select id="meses_periodo">
+              <option value="3">3 meses (1T)</option><option value="6">6 meses (2T)</option>
+              <option value="9">9 meses (3T)</option><option value="12" selected>12 meses (anual)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Ingresos de explotación</div>
+        <div class="grid2">
+          <div class="field"><label>Prestaciones de servicios / Ventas (€)</label><input id="ingresos" type="number" value="0" oninput="calcular()"></div>
+          <div class="field"><label>Otros ingresos explotación (€)</label><input id="otros_ingresos" type="number" value="0" oninput="calcular()"></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Gastos deducibles <span class="ref">Art. 28 y ss. LIRPF</span></div>
+        <div class="grid2">
+          <div class="field"><label>Aprovisionamientos / Compras (€)</label><input id="g_compras" type="number" value="0" oninput="calcular()"></div>
+          <div class="field"><label>Sueldos y salarios (€)</label><input id="g_sueldos" type="number" value="0" oninput="calcular()"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>SS empresa (€)</label><input id="g_ss_empresa" type="number" value="0" oninput="calcular()"></div>
+          <div class="field"><label>Cuotas SS autónomo (€)</label><input id="g_ss_autonomo" type="number" value="0" oninput="calcular()"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Arrendamientos (€)</label><input id="g_arrend" type="number" value="0" oninput="calcular()"></div>
+          <div class="field"><label>Servicios profesionales (€)</label><input id="g_profes" type="number" value="0" oninput="calcular()"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Suministros (€)</label><input id="g_sumin" type="number" value="0" oninput="calcular()"></div>
+          <div class="field"><label>Seguros (€)</label><input id="g_seguros" type="number" value="0" oninput="calcular()"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Otros gastos explotación (€)</label><input id="g_otros" type="number" value="0" oninput="calcular()"></div>
+          <div class="field"><label>Amortizaciones (€)</label><input id="g_amort" type="number" value="0" oninput="calcular()"></div>
+        </div>
+        <div id="bloque-provision" style="display:none;">
+          <div class="grid2">
+            <div class="field"><label>Provisiones deducibles (€)</label><input id="g_provisiones" type="number" value="0" oninput="calcular()"></div>
+            <div class="field"><label>Gastos financieros (€)</label><input id="g_financieros" type="number" value="0" oninput="calcular()"></div>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <span>Provisiones y gastos financieros (ED normal)</span>
+          <label class="toggle"><input type="checkbox" id="toggle_normal" onchange="toggleNormal()"><span class="slider-toggle"></span></label>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Ajustes</div>
+        <div class="grid2">
+          <div class="field"><label>Gastos no deducibles a excluir (€)</label><input id="g_no_deducibles" type="number" value="0" oninput="calcular()"></div>
+          <div class="field"><label>Retenciones soportadas acumuladas (€)</label><input id="retenciones_soportadas" type="number" value="0" oninput="calcular()"></div>
+        </div>
+      </div>
+
+      <div id="resumen-pyg"></div>
+
+      <div class="btn-group">
+        <button class="btn" onclick="showTab('datos')">← Atrás</button>
+        <button class="btn btn-primary" onclick="showTab('mod130')">Modelo 130 →</button>
+      </div>
+    </div>
+
+    <!-- TAB 4: MODELO 130 -->
+    <div id="tab-mod130" class="section">
+      <div class="page-header">
+        <h2>Modelo 130</h2>
+        <p>Pago fraccionado trimestral — art. 110 RIRPF</p>
+      </div>
+      <div class="block">
+        <div class="block-title">Pagos anteriores ingresados</div>
+        <div class="grid3">
+          <div class="field"><label>1T ingresado (€)</label><input id="p1t" type="number" value="0" oninput="calcular130()"></div>
+          <div class="field"><label>2T ingresado (€)</label><input id="p2t" type="number" value="0" oninput="calcular130()"></div>
+          <div class="field"><label>3T ingresado (€)</label><input id="p3t" type="number" value="0" oninput="calcular130()"></div>
+        </div>
+      </div>
+      <div id="resultado-130"></div>
+      <div class="btn-group">
+        <button class="btn" onclick="showTab('pyg')">← Atrás</button>
+        <button class="btn btn-primary" onclick="showTab('deducciones')">Deducciones →</button>
+      </div>
+    </div>
+
+    <!-- TAB 5: DEDUCCIONES -->
+    <div id="tab-deducciones" class="section">
+      <div class="page-header">
+        <h2>Deducciones</h2>
+        <p>Reducciones de base y deducciones de cuota estatales y autonómicas Andalucía.</p>
+      </div>
+
+      <!-- Previsión social -->
+      <div class="block">
+        <div class="block-title">Previsión social — reducciones de base <span class="ref">Arts. 51–52 LIRPF</span></div>
+        <div class="toggle-row"><span>PP / PPA / Mutualidad / PSF — sistema individual (art. 51.1–51.3)</span>
+          <label class="toggle"><input type="checkbox" id="ded_pp_individual" onchange="renderToggle('bloque-pp-ind','ded_pp_individual')"><span class="slider-toggle"></span></label></div>
+        <div id="bloque-pp-ind" style="display:none; padding:10px 0;">
+          <div class="grid2">
+            <div class="field"><label>Aportaciones 2025 (€)</label><input id="pp_ind_aport" type="number" value="0" oninput="calcularDeducciones()"></div>
+            <div class="field"><label>Instrumento</label>
+              <select id="pp_ind_tipo"><option value="pp">Plan de pensiones</option><option value="ppa">PPA</option><option value="mutualidad">Mutualidad RETA</option><option value="psf">PSF</option></select>
+            </div>
+          </div>
+          <div id="bar-pp-ind"></div>
+        </div>
+        <div class="toggle-row"><span>PPES — plan de empleo de autónomos (Ley 12/2022, límite 4.250 €)</span>
+          <label class="toggle"><input type="checkbox" id="ded_ppes" onchange="renderToggle('bloque-ppes','ded_ppes')"><span class="slider-toggle"></span></label></div>
+        <div id="bloque-ppes" style="display:none; padding:10px 0;">
+          <div class="grid2"><div class="field"><label>Aportaciones PPES (€)</label><input id="ppes_aport" type="number" value="0" oninput="calcularDeducciones()"></div></div>
+          <div id="bar-ppes"></div>
+        </div>
+        <div class="toggle-row"><span>Aportación a PP del cónyuge (art. 51.7, límite 1.000 €)</span>
+          <label class="toggle"><input type="checkbox" id="ded_pp_conyuge" onchange="renderToggle('bloque-pp-cony','ded_pp_conyuge')"><span class="slider-toggle"></span></label></div>
+        <div id="bloque-pp-cony" style="display:none; padding:10px 0;">
+          <div class="grid2"><div class="field"><label>Aportaciones (€)</label><input id="pp_cony_aport" type="number" value="0" oninput="calcularDeducciones()"></div></div>
+          <div id="bar-pp-cony"></div>
+        </div>
+        <div class="toggle-row"><span>Mutualidad colegio profesional (art. 51.2.a)</span>
+          <label class="toggle"><input type="checkbox" id="ded_mutual_coleg" onchange="renderToggle('bloque-mut-col','ded_mutual_coleg')"><span class="slider-toggle"></span></label></div>
+        <div id="bloque-mut-col" style="display:none; padding:10px 0;">
+          <div class="grid2"><div class="field"><label>Cuotas (€)</label><input id="mut_col_aport" type="number" value="0" oninput="calcularDeducciones()"></div></div>
+          <div id="bar-mut-col"></div>
+        </div>
+        <div id="resumen-prevision"></div>
+      </div>
+
+      <!-- Inicio actividad y rentas bajas -->
+      <div class="block">
+        <div class="block-title">Reducciones sobre rendimiento neto</div>
+        <div class="toggle-row"><span>Inicio de actividad — 20% s/ rdto. neto (art. 32.3 LIRPF)</span>
+          <label class="toggle"><input type="checkbox" id="ded_inicio" onchange="renderDedInicio()"><span class="slider-toggle"></span></label></div>
+        <div id="bloque-inicio" style="display:none; padding:10px 0;">
+          <div class="field" style="max-width:260px;"><label>Año de aplicación</label>
+            <select id="inicio_anyo"><option value="1">1er año con rdto. neto positivo</option><option value="2">2º año</option></select>
+          </div>
+          <div class="alert alert-warn" id="aviso-inicio" style="display:none; margin-top:8px;"></div>
+        </div>
+        <div class="alert alert-info" id="info-rentas-bajas" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- Estatales cuota -->
+      <div class="block">
+        <div class="block-title">Deducciones de cuota — Estatales <span class="ref">Arts. 81, 81 bis LIRPF</span></div>
+        <div class="toggle-row"><span>Deducción por maternidad (art. 81) — hijos &lt;3 años</span>
+          <label class="toggle"><input type="checkbox" id="ded_maternidad" onchange="renderDedMaternidad()"><span class="slider-toggle"></span></label></div>
+        <div id="bloque-maternidad" style="display:none; padding:10px 0;">
+          <div class="grid3">
+            <div class="field"><label>Hijos &lt;3 años</label><input id="m_hijos3" type="number" value="1" min="1" oninput="calcularDeducciones()"></div>
+            <div class="field"><label>Meses con derecho</label><input id="m_meses" type="number" value="12" min="1" max="12" oninput="calcularDeducciones()"></div>
+            <div class="field"><label>Gastos guardería (€)</label><input id="m_guarderia" type="number" value="0" oninput="calcularDeducciones()"></div>
+          </div>
+          <div class="alert alert-green" id="result-maternidad"></div>
+        </div>
+        <div class="toggle-row"><span>Familia numerosa general — 1.200 € (art. 81 bis)</span>
+          <label class="toggle"><input type="checkbox" id="ded_fn_general" onchange="calcularDeducciones()"><span class="slider-toggle"></span></label></div>
+        <div class="toggle-row"><span>Familia numerosa especial — 2.400 € (art. 81 bis)</span>
+          <label class="toggle"><input type="checkbox" id="ded_fn_especial" onchange="calcularDeducciones()"><span class="slider-toggle"></span></label></div>
+        <div class="toggle-row"><span>Discapacitado a cargo — 1.200 €/persona (art. 81 bis)</span>
+          <label class="toggle"><input type="checkbox" id="ded_disc_fam" onchange="renderDedDiscFam()"><span class="slider-toggle"></span></label></div>
+        <div id="bloque-disc-fam" style="display:none; padding:10px 0;">
+          <div class="grid2">
+            <div class="field"><label>Personas con discapacidad a cargo</label><input id="df_personas" type="number" value="1" min="1" oninput="calcularDeducciones()"></div>
+            <div class="field"><label>Grado</label><select id="df_grado" onchange="calcularDeducciones()"><option value="33">33%–64%</option><option value="65">65% o más</option></select></div>
+          </div>
+        </div>
+        <div class="alert alert-green" id="result-81bis" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- Autonómicas Andalucía -->
+      <div class="block">
+        <div class="block-title">Deducciones autonómicas — Andalucía <span class="ref">DL 1/2018</span></div>
+        <div class="toggle-row"><span>Vivienda habitual transitorio (DT 18ª LIRPF) — adq. antes 01/01/2013</span>
+          <label class="toggle"><input type="checkbox" id="ded_viv" onchange="renderToggle('bloque-viv','ded_viv')"><span class="slider-toggle"></span></label></div>
+        <div id="bloque-viv" style="display:none; padding:10px 0;">
+          <div class="grid2"><div class="field"><label>Cantidades satisfechas (€)</label><input id="viv_importe" type="number" value="0" oninput="calcularDeducciones()"></div></div>
+          <div class="alert alert-warn" style="font-size:11px;">Base máx. 9.040 €. Deducción 15%. BI ≤ 24.107 € (individual).</div>
+        </div>
+        <div class="toggle-row"><span>Donaciones ecológicas / investigación (art. 17 DL 1/2018) — 10%</span>
+          <label class="toggle"><input type="checkbox" id="ded_donaciones" onchange="renderToggle('bloque-donaciones','ded_donaciones')"><span class="slider-toggle"></span></label></div>
+        <div id="bloque-donaciones" style="display:none; padding:10px 0;">
+          <div class="grid2"><div class="field"><label>Importe donado (€)</label><input id="don_importe" type="number" value="0" oninput="calcularDeducciones()"></div></div>
+        </div>
+        <div class="toggle-row"><span>Adopción internacional (art. 8) — 600 €/adopción</span>
+          <label class="toggle"><input type="checkbox" id="ded_adopcion" onchange="renderToggle('bloque-adopcion','ded_adopcion')"><span class="slider-toggle"></span></label></div>
+        <div id="bloque-adopcion" style="display:none; padding:10px 0;">
+          <div class="grid2"><div class="field"><label>Número de adopciones</label><input id="adop_num" type="number" value="1" min="1" oninput="calcularDeducciones()"></div></div>
+        </div>
+        <div class="toggle-row"><span>Asistencia a dependientes (art. 18 bis) — 15%, máx. 600 €</span>
+          <label class="toggle"><input type="checkbox" id="ded_dependencia" onchange="renderToggle('bloque-dep','ded_dependencia')"><span class="slider-toggle"></span></label></div>
+        <div id="bloque-dep" style="display:none; padding:10px 0;">
+          <div class="grid2"><div class="field"><label>Cantidades satisfechas (€)</label><input id="dep_importe" type="number" value="0" oninput="calcularDeducciones()"></div></div>
+        </div>
+        <div class="toggle-row"><span>Inversión empresa nueva (art. 68.1 LIRPF + tramo autonómico)</span>
+          <label class="toggle"><input type="checkbox" id="ded_nueva_empresa" onchange="renderToggle('bloque-ne','ded_nueva_empresa')"><span class="slider-toggle"></span></label></div>
+        <div id="bloque-ne" style="display:none; padding:10px 0;">
+          <div class="grid2"><div class="field"><label>Importe invertido (€)</label><input id="ne_importe" type="number" value="0" oninput="calcularDeducciones()"></div></div>
+        </div>
+      </div>
+
+      <div id="resumen-deducciones"></div>
+
+      <div class="btn-group">
+        <button class="btn" onclick="showTab('mod130')">← Atrás</button>
+        <button class="btn btn-primary" onclick="showTab('declaracion')">Declaración anual →</button>
+      </div>
+    </div>
+
+    <!-- TAB 6: CÓNYUGE -->
+    <div id="tab-conyuge" class="section">
+      <div class="page-header">
+        <h2>Datos del cónyuge</h2>
+        <p>Se usarán para calcular la tributación conjunta y comparar con la individual.</p>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Identificación y situación personal</div>
+        <div class="grid3">
+          <div class="field"><label>Nombre cónyuge</label><input id="c_nombre" type="text" placeholder="Apellidos, Nombre"></div>
+          <div class="field"><label>NIF cónyuge</label><input id="c_nif" type="text" placeholder="12345678B"></div>
+          <div class="field"><label>Edad cónyuge</label><input id="c_edad" type="number" value="40"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Discapacidad cónyuge</label>
+            <select id="c_discapacidad"><option value="0">Sin discapacidad</option><option value="33">33%–64%</option><option value="65">65% o más</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Rentas del cónyuge</div>
+        <div class="grid3">
+          <div class="field"><label>Rendimientos trabajo (€)</label><input id="c_rend_trabajo" type="number" value="0" oninput="calcularDeclaracion()"></div>
+          <div class="field"><label>Retenciones trabajo (€)</label><input id="c_ret_trabajo" type="number" value="0" oninput="calcularDeclaracion()"></div>
+          <div class="field"><label>Capital mobiliario (€)</label><input id="c_cap_mob" type="number" value="0" oninput="calcularDeclaracion()"></div>
+        </div>
+        <div class="grid3">
+          <div class="field"><label>Ret. capital mobiliario (€)</label><input id="c_ret_cap_mob" type="number" value="0" oninput="calcularDeclaracion()"></div>
+          <div class="field"><label>Capital inmobiliario (€)</label><input id="c_cap_inmob" type="number" value="0" oninput="calcularDeclaracion()"></div>
+          <div class="field"><label>Ganancias patrimoniales (€)</label><input id="c_ganancias" type="number" value="0" oninput="calcularDeclaracion()"></div>
+        </div>
+        <div class="grid3">
+          <div class="field"><label>Rendto. actividad económica (€)</label><input id="c_rend_actividad" type="number" value="0" oninput="calcularDeclaracion()"></div>
+          <div class="field"><label>Retenciones actividad (€)</label><input id="c_ret_actividad" type="number" value="0" oninput="calcularDeclaracion()"></div>
+        </div>
+        <div class="alert alert-info" style="margin-top:8px;">Si el cónyuge también es autónomo, introduce aquí su rendimiento neto de actividad ya calculado (después de la deducción especial de estimación directa si aplica).</div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Deducciones propias del cónyuge <span class="ref">Arts. 51–52 LIRPF</span></div>
+        <div class="toggle-row"><span>Plan de pensiones / PPA / Mutualidad (sistema individual)</span>
+          <label class="toggle"><input type="checkbox" id="c_ded_pp" onchange="renderToggle('c_bloque-pp','c_ded_pp')"><span class="slider-toggle"></span></label></div>
+        <div id="c_bloque-pp" style="display:none; padding:10px 0;">
+          <div class="grid2">
+            <div class="field"><label>Aportaciones (€)</label><input id="c_pp_aport" type="number" value="0" oninput="calcularDeclaracion()"></div>
+          </div>
+        </div>
+        <div class="toggle-row"><span>PPES — plan de empleo de autónomos (límite 4.250 €)</span>
+          <label class="toggle"><input type="checkbox" id="c_ded_ppes" onchange="renderToggle('c_bloque-ppes','c_ded_ppes')"><span class="slider-toggle"></span></label></div>
+        <div id="c_bloque-ppes" style="display:none; padding:10px 0;">
+          <div class="grid2">
+            <div class="field"><label>Aportaciones PPES (€)</label><input id="c_ppes_aport" type="number" value="0" oninput="calcularDeclaracion()"></div>
+          </div>
+        </div>
+        <div class="toggle-row"><span>Vivienda habitual régimen transitorio (DT 18ª LIRPF)</span>
+          <label class="toggle"><input type="checkbox" id="c_ded_viv" onchange="renderToggle('c_bloque-viv','c_ded_viv')"><span class="slider-toggle"></span></label></div>
+        <div id="c_bloque-viv" style="display:none; padding:10px 0;">
+          <div class="grid2">
+            <div class="field"><label>Cantidades satisfechas (€)</label><input id="c_viv_importe" type="number" value="0" oninput="calcularDeclaracion()"></div>
+          </div>
+          <div class="alert alert-warn" style="font-size:11px;">Base máx. 9.040 €. Deducción 15%. En tributación conjunta la base máxima sigue siendo 9.040 € por declaración.</div>
+        </div>
+        <div class="toggle-row"><span>Otras retenciones y deducciones del cónyuge</span>
+          <label class="toggle"><input type="checkbox" id="c_ded_otras" onchange="renderToggle('c_bloque-otras','c_ded_otras')"><span class="slider-toggle"></span></label></div>
+        <div id="c_bloque-otras" style="display:none; padding:10px 0;">
+          <div class="grid2">
+            <div class="field"><label>Otras deducciones cuota (€)</label><input id="c_otras_ded" type="number" value="0" oninput="calcularDeclaracion()"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn" onclick="showTab('deducciones')">← Atrás</button>
+        <button class="btn btn-primary" onclick="showTab('declaracion')">Ver comparativa →</button>
+      </div>
+    </div>
+
+    <!-- TAB 7: DECLARACIÓN -->
+    <div id="tab-declaracion" class="section">
+      <div class="page-header">
+        <h2>Declaración anual</h2>
+        <p>Liquidación IRPF 2025 — comparativa individual vs. conjunta · Escala arts. 63–66 LIRPF · Andalucía</p>
+      </div>
+      <div id="resultado-declaracion"></div>
+      <div class="btn-group"><button class="btn" onclick="showTab('conyuge')">← Atrás</button></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+let hijosCount = 0;
+
+function showTab(t) {
+  const map = {'importar':0,'datos':1,'pyg':2,'mod130':3,'deducciones':4,'conyuge':5,'declaracion':6};
+  document.querySelectorAll('.nav-item').forEach((el,i) => el.classList.toggle('active', i===map[t]));
+  document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  if(t==='pyg') calcular();
+  if(t==='mod130') calcular130();
+  if(t==='deducciones') calcularDeducciones();
+  if(t==='declaracion') calcularDeclaracion();
+}
+
+// ─── API KEY ──────────────────────────────────────────────────────────────────
+function checkApiKey() {
+  const k = document.getElementById('api_key').value.trim();
+  const el = document.getElementById('api-status');
+  if(k.startsWith('sk-ant-') && k.length > 20) {
+    el.textContent = '✓ Configurada'; el.className = 'api-status ok';
+  } else if(k.length > 0) {
+    el.textContent = '✗ Formato incorrecto'; el.className = 'api-status err';
+  } else {
+    el.textContent = 'Sin configurar'; el.className = 'api-status';
+  }
+}
+
+function getApiKey() { return document.getElementById('api_key').value.trim(); }
+
+// ─── FILE HANDLERS ────────────────────────────────────────────────────────────
+async function handlePDF(event) {
+  const file = event.target.files[0];
+  if(!file) return;
+  const apiKey = getApiKey();
+  if(!apiKey.startsWith('sk-ant-')) {
+    logImport('❌ Introduce tu API key antes de subir ficheros.', 'error');
+    return;
+  }
+  setCardState('card-pdf', 'loading', `Leyendo ${file.name}…`);
+  animProgress('prog-pdf');
+  try {
+    const b64 = await fileToBase64(file);
+    logImport(`📄 PDF cargado: ${file.name} (${(file.size/1024).toFixed(0)} KB). Extrayendo datos con Claude…`);
+    const result = await extractFromPDF(b64, apiKey);
+    applyPDFData(result);
+    setCardState('card-pdf', 'loaded', `✓ Datos extraídos de ${file.name}`);
+    document.getElementById('preview-pdf').textContent = JSON.stringify(result, null, 1).slice(0,400)+'…';
+    logImport('✓ Datos del PDF aplicados. Revísalos en la pestaña "Datos del cliente".', 'ok');
+  } catch(e) {
+    setCardState('card-pdf', '', `Error: ${e.message}`);
+    logImport(`❌ Error procesando PDF: ${e.message}`, 'error');
+  }
+}
+
+async function handlePyG(event) {
+  const file = event.target.files[0];
+  if(!file) return;
+  const apiKey = getApiKey();
+  if(!apiKey.startsWith('sk-ant-')) {
+    logImport('❌ Introduce tu API key antes de subir ficheros.', 'error');
+    return;
+  }
+  setCardState('card-pyg', 'loading', `Leyendo ${file.name}…`);
+  animProgress('prog-pyg');
+  try {
+    logImport(`📊 Excel cargado: ${file.name}. Convirtiendo a texto…`);
+    const csvText = await excelToCSV(file);
+    if(!csvText || csvText.trim().length < 10) throw new Error('El fichero Excel parece vacío o no se pudo leer. Asegúrate de que es un .xlsx válido.');
+    logImport(`📊 Excel convertido (${csvText.length} caracteres). Extrayendo epígrafes fiscales con Claude…`);
+    const result = await extractFromPyG(csvText, apiKey);
+    applyPyGData(result);
+    setCardState('card-pyg', 'loaded', `✓ PyG aplicado desde ${file.name}`);
+    document.getElementById('preview-pyg').textContent = JSON.stringify(result, null, 1).slice(0,400)+'…';
+    logImport('✓ Datos del PyG aplicados. Revísalos en "PyG / Ingresos".', 'ok');
+  } catch(e) {
+    setCardState('card-pyg', '', `Error: ${e.message}`);
+    logImport(`❌ Error procesando PyG: ${e.message}`, 'error');
+  }
+}
+
+function fileToBase64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result.split(',')[1]);
+    r.onerror = () => rej(new Error('Error leyendo fichero'));
+    r.readAsDataURL(file);
+  });
+}
+
+// Carga SheetJS dinámicamente y convierte Excel a CSV
+async function excelToCSV(file) {
+  // Cargar SheetJS si no está disponible
+  if(typeof XLSX === 'undefined') {
+    await new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      s.onload = res;
+      s.onerror = () => rej(new Error('No se pudo cargar SheetJS. Verifica la conexión a internet.'));
+      document.head.appendChild(s);
+    });
+  }
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = (e) => {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        // Usar la primera hoja
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        // Convertir a CSV preservando estructura
+        const csv = XLSX.utils.sheet_to_csv(ws, { blankrows: false });
+        res(csv);
+      } catch(err) {
+        rej(new Error('Error parseando Excel: ' + err.message));
+      }
+    };
+    r.onerror = () => rej(new Error('Error leyendo fichero'));
+    r.readAsArrayBuffer(file);
+  });
+}
+
+// ─── API CALLS ────────────────────────────────────────────────────────────────
+async function extractFromPDF(b64, apiKey) {
+  const prompt = `Eres un extractor de datos fiscales. Analiza este PDF de declaración de renta o borrador de la AEAT y extrae TODOS los datos disponibles en formato JSON estricto.
+Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura (omite campos no encontrados):
+{
+  "nif": "",
+  "nombre": "",
+  "edad": null,
+  "estado_civil": "soltero|casado|separado|viudo",
+  "tributacion": "individual|conjunta",
+  "discapacidad": "0|33|65",
+  "rentas_conyuge": null,
+  "descendientes": [{"edad": null, "discapacidad": "0|33|65"}],
+  "ascendientes_65": null,
+  "ascendientes_75": null,
+  "ascendientes_disc": null,
+  "rend_trabajo": null,
+  "ret_trabajo": null,
+  "cap_mob": null,
+  "ret_cap_mob": null,
+  "cap_inmob": null,
+  "ganancias": null,
+  "retenciones_actividad": null,
+  "p1t": null,
+  "p2t": null,
+  "p3t": null,
+  "pp_individual": null,
+  "ppes": null,
+  "pp_conyuge": null,
+  "maternidad_hijos": null,
+  "maternidad_meses": null,
+  "fn_general": false,
+  "fn_especial": false,
+  "vivienda_importe": null,
+  "nueva_empresa": null
+}
+Solo JSON, sin explicación, sin markdown.`;
+
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-ipc': 'true' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1500,
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: b64 } },
+          { type: 'text', text: prompt }
+        ]
+      }]
+    })
+  });
+  if(!resp.ok) { const e = await resp.json(); throw new Error(e.error?.message || `HTTP ${resp.status}`); }
+  const data = await resp.json();
+  const text = data.content.filter(c=>c.type==='text').map(c=>c.text).join('');
+  const clean = text.replace(/```json|```/g,'').trim();
+  return JSON.parse(clean);
+}
+
+async function extractFromPyG(csvText, apiKey) {
+  // Truncar si es muy largo (límite orientativo ~50k chars)
+  const texto = csvText.length > 50000 ? csvText.slice(0, 50000) + '\n[truncado]' : csvText;
+
+  const prompt = `Eres un extractor de datos contables fiscales. Analiza este CSV que es una cuenta de pérdidas y ganancias exportada de Cegid. Las columnas son meses con una columna de total anual al final.
+Extrae los TOTALES ACUMULADOS (columna "Total" o suma de todos los meses si no hay columna total) agrupados por los siguientes epígrafes fiscales.
+Los gastos en Cegid suelen aparecer como valores negativos — devuélvelos como valores POSITIVOS en el JSON.
+Devuelve ÚNICAMENTE un objeto JSON válido:
+{
+  "ingresos": 0,
+  "otros_ingresos": 0,
+  "g_compras": 0,
+  "g_sueldos": 0,
+  "g_ss_empresa": 0,
+  "g_ss_autonomo": 0,
+  "g_arrend": 0,
+  "g_profes": 0,
+  "g_sumin": 0,
+  "g_seguros": 0,
+  "g_otros": 0,
+  "g_amort": 0,
+  "g_provisiones": 0,
+  "g_financieros": 0,
+  "meses_detectados": 12
+}
+Criterio de mapeo PGC:
+- Cuentas 7xx → ingresos (prestaciones de servicios, ventas)
+- Cuentas 70x/71x adicionales → otros_ingresos
+- Cuentas 60x/61x → g_compras (aprovisionamientos)
+- Cuentas 640/641 → g_sueldos
+- Cuentas 642/643 → g_ss_empresa
+- Cuenta 642 cuotas autónomo / SS titular → g_ss_autonomo
+- Cuentas 621/622 → g_arrend (arrendamientos)
+- Cuenta 623 → g_profes (servicios profesionales independientes)
+- Cuenta 628 → g_sumin (suministros)
+- Cuenta 625 → g_seguros
+- Cuentas 626/627/629/630 → g_otros
+- Cuentas 681/682/680 → g_amort
+- Cuentas 693/694 → g_provisiones
+- Cuentas 660/661/662/663/664/665 → g_financieros
+Solo JSON, sin explicación, sin markdown.
+
+CSV:
+${texto}`;
+
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-ipc': 'true' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  if(!resp.ok) { const e = await resp.json(); throw new Error(e.error?.message || `HTTP ${resp.status}`); }
+  const data = await resp.json();
+  const text = data.content.filter(c=>c.type==='text').map(c=>c.text).join('');
+  const clean = text.replace(/```json|```/g,'').trim();
+  return JSON.parse(clean);
+}
+
+// ─── DATA APPLICATION ─────────────────────────────────────────────────────────
+function setAuto(id, val) {
+  const el = document.getElementById(id);
+  if(!el || val === null || val === undefined) return;
+  if(el.tagName === 'SELECT') { el.value = String(val); }
+  else if(el.type === 'checkbox') { el.checked = !!val; }
+  else { el.value = val; el.classList.add('auto-filled'); }
+}
+
+function applyPDFData(d) {
+  setAuto('nif', d.nif); setAuto('nombre', d.nombre); setAuto('edad', d.edad);
+  if(d.estado_civil) { setAuto('estado_civil', d.estado_civil); actualizarFormulario(); }
+  if(d.tributacion) setAuto('tributacion', d.tributacion);
+  if(d.discapacidad) setAuto('discapacidad', d.discapacidad);
+  if(d.rentas_conyuge !== null) setAuto('rentas_conyuge', d.rentas_conyuge);
+  setAuto('rend_trabajo', d.rend_trabajo); setAuto('ret_trabajo', d.ret_trabajo);
+  setAuto('cap_mob', d.cap_mob); setAuto('ret_cap_mob', d.ret_cap_mob);
+  setAuto('cap_inmob', d.cap_inmob); setAuto('ganancias', d.ganancias);
+  setAuto('retenciones_soportadas', d.retenciones_actividad);
+  setAuto('p1t', d.p1t); setAuto('p2t', d.p2t); setAuto('p3t', d.p3t);
+  if(d.pp_individual) { document.getElementById('ded_pp_individual').checked = true; setAuto('pp_ind_aport', d.pp_individual); document.getElementById('bloque-pp-ind').style.display='block'; }
+  if(d.ppes) { document.getElementById('ded_ppes').checked = true; setAuto('ppes_aport', d.ppes); document.getElementById('bloque-ppes').style.display='block'; }
+  if(d.pp_conyuge) { document.getElementById('ded_pp_conyuge').checked = true; setAuto('pp_cony_aport', d.pp_conyuge); document.getElementById('bloque-pp-cony').style.display='block'; }
+  if(d.maternidad_hijos) { document.getElementById('ded_maternidad').checked=true; setAuto('m_hijos3',d.maternidad_hijos); if(d.maternidad_meses) setAuto('m_meses',d.maternidad_meses); document.getElementById('bloque-maternidad').style.display='block'; }
+  if(d.fn_general) { document.getElementById('ded_fn_general').checked=true; }
+  if(d.fn_especial) { document.getElementById('ded_fn_especial').checked=true; }
+  if(d.vivienda_importe) { document.getElementById('ded_viv').checked=true; setAuto('viv_importe',d.vivienda_importe); document.getElementById('bloque-viv').style.display='block'; }
+  if(d.nueva_empresa) { document.getElementById('ded_nueva_empresa').checked=true; setAuto('ne_importe',d.nueva_empresa); document.getElementById('bloque-ne').style.display='block'; }
+  // Descendientes
+  if(d.descendientes && d.descendientes.length > 0) {
+    d.descendientes.forEach(hijo => {
+      addHijo();
+      const n = hijosCount;
+      const elEdad = document.getElementById('hijo_edad_'+n);
+      const elDisc = document.getElementById('hijo_disc_'+n);
+      if(elEdad && hijo.edad) { elEdad.value = hijo.edad; elEdad.classList.add('auto-filled'); }
+      if(elDisc && hijo.discapacidad) elDisc.value = String(hijo.discapacidad);
+    });
+  }
+  if(d.ascendientes_65) setAuto('asc_65', d.ascendientes_65);
+  if(d.ascendientes_75) setAuto('asc_75', d.ascendientes_75);
+  if(d.ascendientes_disc) setAuto('asc_disc', d.ascendientes_disc);
+}
+
+function applyPyGData(d) {
+  const fields = ['ingresos','otros_ingresos','g_compras','g_sueldos','g_ss_empresa','g_ss_autonomo','g_arrend','g_profes','g_sumin','g_seguros','g_otros','g_amort','g_provisiones','g_financieros'];
+  fields.forEach(f => { if(d[f] !== undefined && d[f] !== null) setAuto(f, Math.abs(d[f])); });
+  if(d.meses_detectados) { const sel = document.getElementById('meses_periodo'); if(sel) sel.value = String(d.meses_detectados); }
+  calcular();
+}
+
+// ─── UI HELPERS ───────────────────────────────────────────────────────────────
+function setCardState(cardId, state, msg) {
+  const card = document.getElementById(cardId);
+  card.classList.remove('loaded','loading');
+  if(state) card.classList.add(state);
+  const statusId = cardId.replace('card-','status-');
+  const el = document.getElementById(statusId);
+  if(el) el.textContent = msg;
+}
+
+function animProgress(id) {
+  const el = document.getElementById(id); if(!el) return;
+  let w = 0;
+  const iv = setInterval(() => { w = Math.min(w + Math.random()*15, 85); el.style.width = w+'%'; if(w>=85) clearInterval(iv); }, 200);
+  setTimeout(() => { el.style.width = '100%'; }, 3000);
+}
+
+function logImport(msg, type) {
+  const el = document.getElementById('import-log');
+  const div = document.createElement('div');
+  div.className = `alert ${type==='ok'?'alert-green':type==='error'?'alert-red':'alert-info'}`;
+  div.textContent = msg;
+  el.appendChild(div);
+}
+
+function actualizarFormulario() {
+  document.getElementById('bloque-conyuge').style.display = document.getElementById('estado_civil').value==='casado' ? 'block' : 'none';
+}
+function toggleNormal() {
+  document.getElementById('bloque-provision').style.display = document.getElementById('toggle_normal').checked ? 'block' : 'none';
+  calcular();
+}
+function renderToggle(bId, cId) {
+  document.getElementById(bId).style.display = document.getElementById(cId).checked ? 'block' : 'none';
+  calcularDeducciones();
+}
+function renderDedMaternidad() { renderToggle('bloque-maternidad','ded_maternidad'); }
+function renderDedDiscFam() { renderToggle('bloque-disc-fam','ded_disc_fam'); }
+function renderDedInicio() { renderToggle('bloque-inicio','ded_inicio'); calcular(); }
+
+function addHijo() {
+  hijosCount++;
+  const n = hijosCount;
+  const div = document.createElement('div');
+  div.className='grid3'; div.id='hijo-'+n; div.style.marginBottom='8px';
+  div.innerHTML=`<div class="field"><label>Descendiente ${n} — edad</label><input type="number" id="hijo_edad_${n}" value="10" min="0" max="25" oninput="calcularDeclaracion()"></div>
+    <div class="field"><label>Discapacidad</label><select id="hijo_disc_${n}" onchange="calcularDeclaracion()"><option value="0">Sin discapacidad</option><option value="33">33%–64%</option><option value="65">65% o más</option></select></div>
+    <div class="field" style="justify-content:flex-end;padding-top:18px;"><button class="btn btn-sm" onclick="removeHijo(${n})">Eliminar</button></div>`;
+  document.getElementById('hijos-container').appendChild(div);
+}
+function removeHijo(n) { const el=document.getElementById('hijo-'+n); if(el) el.remove(); calcularDeclaracion(); }
+
+// ─── CORE CALCULATIONS ────────────────────────────────────────────────────────
+function v(id) { return parseFloat(document.getElementById(id)?.value)||0; }
+function chk(id) { return document.getElementById(id)?.checked||false; }
+function sel(id) { return document.getElementById(id)?.value||''; }
+function fmt(n) { return (Math.round(n*100)/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'; }
+
+function barHtml(usado,limite,nota) {
+  const pct=limite>0?Math.min(usado/limite*100,100):0;
+  const over=usado>limite&&limite>0;
+  return `<div class="limit-bar-wrap"><div class="limit-bar-bg"><div class="limit-bar-fill${over?' over':''}" style="width:${pct.toFixed(1)}%"></div></div><div class="limit-label">${fmt(usado)} de ${fmt(limite)}${nota?' — '+nota:''}</div></div>`;
+}
+
+function getRendNeto() {
+  const ingresos=v('ingresos')+v('otros_ingresos');
+  const gastos=v('g_compras')+v('g_sueldos')+v('g_ss_empresa')+v('g_ss_autonomo')+v('g_arrend')+v('g_profes')+v('g_sumin')+v('g_seguros')+v('g_otros')+v('g_amort')+v('g_provisiones')+v('g_financieros');
+  const rendBruto=ingresos-gastos;
+  const modal=sel('modalidad');
+  const gastosDeduccion=modal==='simplificada'?Math.min(rendBruto*0.05,2000):0;
+  const redInicio=chk('ded_inicio')?Math.min(rendBruto*0.20,20000):0;
+  const rendPrevio=rendBruto-gastosDeduccion;
+  let redRB=0;
+  if(rendPrevio>0&&rendPrevio<=11250)redRB=3700;
+  else if(rendPrevio>11250&&rendPrevio<=14450)redRB=3700-1.15625*(rendPrevio-11250);
+  const rendNeto=rendBruto-gastosDeduccion-v('g_no_deducibles')-redInicio-Math.max(redRB,0);
+  return {ingresos,gastos,rendBruto,gastosDeduccion,rendNeto,redInicio,redRB:Math.max(redRB,0)};
+}
+
+function getPrevision() {
+  const {rendNeto}=getRendNeto();
+  const baseRend=Math.max(rendNeto,0)+Math.max(v('rend_trabajo'),0);
+  const limGen=Math.min(baseRend*0.30,1500);
+  let redBase=0,redConyuge=0,items=[];
+  if(chk('ded_pp_individual')){const a=v('pp_ind_aport'),ap=Math.min(a,limGen);redBase+=ap;items.push({label:'PP/PPA/Mutualidad/PSF (individual)',aplicado:ap,limite:limGen,exceso:a-ap});}
+  if(chk('ded_ppes')){const a=v('ppes_aport'),ap=Math.min(a,4250);redBase+=ap;items.push({label:'PPES (Ley 12/2022)',aplicado:ap,limite:4250,exceso:a-ap});}
+  if(chk('ded_mutual_coleg')&&!chk('ded_pp_individual')){const a=v('mut_col_aport'),ap=Math.min(a,limGen);redBase+=ap;items.push({label:'Mutualidad colegio profesional',aplicado:ap,limite:limGen,exceso:a-ap});}
+  if(chk('ded_pp_conyuge')){const a=v('pp_cony_aport'),ap=Math.min(a,1000);redConyuge=ap;items.push({label:'PP cónyuge (art. 51.7)',aplicado:ap,limite:1000,exceso:a-ap});}
+  return {redBase,redConyuge,items,limGen};
+}
+
+function calcular() {
+  const {ingresos,gastos,rendBruto,gastosDeduccion,rendNeto,redInicio,redRB}=getRendNeto();
+  let html=`<div class="metric-grid">
+    <div class="metric"><div class="label">Ingresos totales</div><div class="value">${fmt(ingresos)}</div></div>
+    <div class="metric"><div class="label">Gastos deducibles</div><div class="value">${fmt(gastos)}</div></div>
+    <div class="metric"><div class="label">Rdto. neto previo</div><div class="value">${fmt(rendBruto)}</div></div>
+    <div class="metric"><div class="label">Rdto. neto actividad</div><div class="value">${fmt(rendNeto)}</div></div>
+  </div>`;
+  if(sel('modalidad')==='simplificada')html+=`<div class="alert alert-info">Deducción especial simplificada (art. 30.2.4ª LIRPF): ${fmt(gastosDeduccion)}</div>`;
+  if(redInicio>0)html+=`<div class="alert alert-green">Reducción inicio actividad (art. 32.3 LIRPF): ${fmt(redInicio)}</div>`;
+  if(redRB>0)html+=`<div class="alert alert-green">Reducción rentas bajas (art. 32.2 LIRPF): ${fmt(redRB)}</div>`;
+  const el=document.getElementById('resumen-pyg'); if(el) el.innerHTML=html;
+}
+
+function calcular130() {
+  const {rendNeto}=getRendNeto();
+  const meses=v('meses_periodo');
+  const p1=v('p1t'),p2=v('p2t'),p3=v('p3t'),ret=v('retenciones_soportadas');
+  const trim=meses<=3?1:meses<=6?2:meses<=9?3:4;
+  const pagosAnt=trim===1?0:trim===2?p1:trim===3?p1+p2:p1+p2+p3;
+  const bruta=Math.max(rendNeto*0.20,0);
+  const final=Math.max(bruta-pagosAnt-ret,0);
+  const labels={1:'1T — abril',2:'2T — julio',3:'3T — octubre',4:'4T — enero'};
+  let html=`<div class="trimestre-card"><h3>Modelo 130 — ${labels[trim]}</h3>
+    <div class="result-table">
+      <div class="result-row"><span class="lbl">Rendimiento neto acumulado</span><span class="val">${fmt(rendNeto)}</span></div>
+      <div class="result-row"><span class="lbl">20% s/ rdto. neto (art. 110 RIRPF)</span><span class="val">${fmt(bruta)}</span></div>
+      <div class="result-row"><span class="lbl">Pagos fraccionados anteriores</span><span class="val">− ${fmt(pagosAnt)}</span></div>
+      <div class="result-row"><span class="lbl">Retenciones soportadas acumuladas</span><span class="val">− ${fmt(ret)}</span></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border);margin-top:4px;">
+      <span style="font-size:12px;font-weight:600;">A ingresar (mín. 0)</span>
+      <span style="font-family:var(--mono);font-size:24px;font-weight:600;color:${final>0?'var(--red)':'var(--green)'};">${fmt(final)}</span>
+    </div>
+  </div>`;
+  if(rendNeto<=0)html+=`<div class="alert alert-warn">Rendimiento neto negativo o cero: consignar 0.</div>`;
+  const el=document.getElementById('resultado-130'); if(el) el.innerHTML=html;
+}
+
+function calcularDeducciones() {
+  const prev=getPrevision();
+  if(chk('ded_pp_individual')){const el=document.getElementById('bar-pp-ind');if(el)el.innerHTML=barHtml(v('pp_ind_aport'),prev.limGen,'límite art. 52.1');}
+  if(chk('ded_ppes')){const el=document.getElementById('bar-ppes');if(el)el.innerHTML=barHtml(v('ppes_aport'),4250,'sublímite PPES');}
+  if(chk('ded_pp_conyuge')){const el=document.getElementById('bar-pp-cony');if(el)el.innerHTML=barHtml(v('pp_cony_aport'),1000,'límite art. 51.7');}
+  if(chk('ded_mutual_coleg')&&!chk('ded_pp_individual')){const el=document.getElementById('bar-mut-col');if(el)el.innerHTML=barHtml(v('mut_col_aport'),prev.limGen,'límite art. 52.1');}
+  let htmlPrev='';
+  if(prev.items.length>0){
+    prev.items.forEach(it=>{const ex=it.exceso>0?` <span style="color:var(--red);font-size:10px;">(exceso: ${fmt(it.exceso)})</span>`:'';htmlPrev+=`<div class="result-row"><span class="lbl">${it.label}</span><span class="val c-green">− ${fmt(it.aplicado)}${ex}</span></div>`;});
+    htmlPrev+=`<div class="result-row total"><span class="lbl">Total reducción base</span><span class="val c-green">− ${fmt(prev.redBase+prev.redConyuge)}</span></div>`;
+    if(prev.items.some(i=>i.exceso>0))htmlPrev+=`<div class="alert alert-warn" style="margin-top:8px;font-size:11px;">Exceso no deducible en este ejercicio. Compensable en los 5 ejercicios siguientes (art. 52.2 LIRPF).</div>`;
+  }
+  const elPrev=document.getElementById('resumen-prevision'); if(elPrev) elPrev.innerHTML=htmlPrev;
+
+  let mat=0;
+  if(chk('ded_maternidad')){const h=v('m_hijos3'),m=Math.min(v('m_meses'),12),g=v('m_guarderia');mat=h*(1200/12)*m+Math.min(g,h*1000);const el=document.getElementById('result-maternidad');if(el)el.textContent=`Deducción: ${fmt(mat)}`;}
+  let f81=0,arr81=[];
+  if(chk('ded_fn_general')){f81+=1200;arr81.push('FN general: 1.200 €');}
+  if(chk('ded_fn_especial')){f81+=2400;arr81.push('FN especial: 2.400 €');}
+  if(chk('ded_disc_fam')){const d=v('df_personas')*1200;f81+=d;arr81.push(`Discapacidad: ${fmt(d)}`);}
+  const el81=document.getElementById('result-81bis');if(el81)el81.textContent=arr81.length?arr81.join(' | '):'Sin deducciones familiares adicionales.';
+
+  if(chk('ded_inicio')){const av=document.getElementById('aviso-inicio');if(av){av.style.display=sel('inicio_anyo')==='2'?'block':'none';av.textContent='2º año: verificar que en el 1er año el rendimiento neto fue negativo o cero (art. 32.3 LIRPF).';}}
+  const {redRB}=getRendNeto();
+  const elRB=document.getElementById('info-rentas-bajas');if(elRB)elRB.textContent=redRB>0?`Aplicable automáticamente: ${fmt(redRB)} (rdto. neto actividad ≤ 14.450 €)`:'No aplicable: rendimiento neto supera 14.450 €.';
+
+  let and=0,andItems=[];
+  if(chk('ded_viv')){const d=Math.min(v('viv_importe'),9040)*0.15;and+=d;andItems.push({l:'Vivienda habitual transitorio',v:d});}
+  if(chk('ded_donaciones')){const d=v('don_importe')*0.10;and+=d;andItems.push({l:'Donaciones ecológicas/investigación',v:d});}
+  if(chk('ded_adopcion')){const d=v('adop_num')*600;and+=d;andItems.push({l:'Adopción internacional',v:d});}
+  if(chk('ded_dependencia')){const d=Math.min(v('dep_importe')*0.15,600);and+=d;andItems.push({l:'Asistencia a dependientes',v:d});}
+  if(chk('ded_nueva_empresa')){const i=v('ne_importe');const d=Math.min(i,60000)*0.30+Math.min(i,10000)*0.10;and+=d;andItems.push({l:'Empresa nueva',v:d});}
+
+  let htmlRes=`<div class="block-title" style="margin-top:12px;">Resumen total</div>
+    <div class="result-table">
+      <div class="result-row"><span class="lbl">Previsión social (reduce base imponible)</span><span class="val c-green">− ${fmt(prev.redBase+prev.redConyuge)}</span></div>
+      <div class="result-row"><span class="lbl">Maternidad (cuota diferencial)</span><span class="val">− ${fmt(mat)}</span></div>
+      <div class="result-row"><span class="lbl">Familiares art. 81 bis (cuota diferencial)</span><span class="val">− ${fmt(f81)}</span></div>`;
+  andItems.forEach(d=>{htmlRes+=`<div class="result-row"><span class="lbl">${d.l} (cuota líquida)</span><span class="val">− ${fmt(d.v)}</span></div>`;});
+  htmlRes+=`<div class="result-row total"><span class="lbl">Total</span><span class="val">${fmt(prev.redBase+prev.redConyuge+mat+f81+and)}</span></div></div>`;
+  const elRes=document.getElementById('resumen-deducciones');if(elRes)elRes.innerHTML=htmlRes;
+}
+
+const ESCALA=[{d:0,h:12450,t:.19},{d:12450,h:20200,t:.24},{d:20200,h:35200,t:.30},{d:35200,h:60000,t:.37},{d:60000,h:300000,t:.45},{d:300000,h:Infinity,t:.47}];
+const ESCALA_AH=[{d:0,h:6000,t:.19},{d:6000,h:50000,t:.21},{d:50000,h:200000,t:.23},{d:200000,h:300000,t:.27},{d:300000,h:Infinity,t:.28}];
+function esc(b,t){let c=0;for(const tr of t){if(b<=tr.d)break;c+=(Math.min(b,tr.h)-tr.d)*tr.t;}return Math.max(c,0);}
+function minP(){const e=v('edad');let m=5550;if(e>=65)m+=1150;if(e>=75)m+=1400;const d=sel('discapacidad');if(d==='33')m+=3000;if(d==='65')m+=9000;return m;}
+function minD(){let m=0;const ord=[2400,2700,4000,4500];let c=0;for(let i=1;i<=hijosCount;i++){const el=document.getElementById('hijo_edad_'+i);if(!el)continue;const e=parseInt(el.value)||0;if(e>=25)continue;m+=c<ord.length?ord[c]:4500;if(e<3)m+=2800;const d=sel('hijo_disc_'+i);if(d==='33')m+=3000;if(d==='65')m+=9000;c++;}return m;}
+function minA(){return v('asc_65')*1150+v('asc_75')*1400+v('asc_disc')*3000;}
+function getDedsCuota(){
+  let mat=0;if(chk('ded_maternidad')){const h=v('m_hijos3'),m=Math.min(v('m_meses'),12),g=v('m_guarderia');mat=h*(1200/12)*m+Math.min(g,h*1000);}
+  let f81=0;if(chk('ded_fn_general'))f81+=1200;if(chk('ded_fn_especial'))f81+=2400;if(chk('ded_disc_fam'))f81+=v('df_personas')*1200;
+  let and=0;
+  if(chk('ded_viv'))and+=Math.min(v('viv_importe'),9040)*0.15;
+  if(chk('ded_donaciones'))and+=v('don_importe')*0.10;
+  if(chk('ded_adopcion'))and+=v('adop_num')*600;
+  if(chk('ded_dependencia'))and+=Math.min(v('dep_importe')*0.15,600);
+  if(chk('ded_nueva_empresa')){const i=v('ne_importe');and+=Math.min(i,60000)*0.30+Math.min(i,10000)*0.10;}
+  return {mat,f81,and};
+}
+
+// ─── CÓNYUGE HELPERS ─────────────────────────────────────────────────────────
+function getConyugePrevision() {
+  const cRendNeto = v('c_rend_actividad') + v('c_rend_trabajo');
+  const limGen = Math.min(Math.max(cRendNeto,0) * 0.30, 1500);
+  let red = 0;
+  if(chk('c_ded_pp')) red += Math.min(v('c_pp_aport'), limGen);
+  if(chk('c_ded_ppes')) red += Math.min(v('c_ppes_aport'), 4250);
+  return red;
+}
+
+function getConyugeDedsCuota() {
+  let and = 0;
+  if(chk('c_ded_viv')) and += Math.min(v('c_viv_importe'), 9040) * 0.15;
+  if(chk('c_ded_otras')) and += v('c_otras_ded');
+  return and;
+}
+
+function minPC() {
+  const e=v('c_edad'); let m=5550;
+  if(e>=65)m+=1150; if(e>=75)m+=1400;
+  const d=sel('c_discapacidad'); if(d==='33')m+=3000; if(d==='65')m+=9000;
+  return m;
+}
+
+// ─── LIQUIDACIÓN INDIVIDUAL ───────────────────────────────────────────────────
+function liquidarIndividual(titular) {
+  // titular: 't' = contribuyente principal, 'c' = cónyuge
+  const esT = titular === 't';
+
+  // Rentas
+  const rendNeto   = esT ? getRendNeto().rendNeto : v('c_rend_actividad');
+  const rdT        = esT ? v('rend_trabajo') : v('c_rend_trabajo');
+  const capM       = esT ? v('cap_mob') : v('c_cap_mob');
+  const capI       = esT ? v('cap_inmob') : v('c_cap_inmob');
+  const ganP       = esT ? v('ganancias') : v('c_ganancias');
+
+  // Reducción trabajo art. 20
+  let redT=0;
+  if(rdT>0&&rdT<=13115)redT=5565;
+  else if(rdT<=16825)redT=5565-1.5*(rdT-13115);
+  const rdTNeto = Math.max(rdT-redT, 0);
+
+  // Previsión social
+  const redPrev = esT ? getPrevision().redBase + getPrevision().redConyuge : getConyugePrevision();
+
+  // Bases
+  const baseGenBruta = Math.max(rendNeto + rdTNeto + capI, 0);
+  const baseGen      = Math.max(baseGenBruta - redPrev, 0);
+  const baseAh       = Math.max(capM + ganP, 0);
+
+  // Mínimos — descendientes y ascendientes solo al titular (se los lleva quien tiene mayor base, simplificación conservadora; en la comparativa se asignan al titular)
+  const mP  = esT ? minP() : minPC();
+  const mD  = esT ? minD() : 0;
+  const mA  = esT ? minA() : 0;
+  const mT  = mP + mD + mA;
+
+  const cGen = esc(baseGen,ESCALA) - esc(Math.min(mT,baseGen),ESCALA);
+  const cAh  = esc(baseAh, ESCALA_AH);
+  const cInt = Math.max(cGen+cAh, 0);
+
+  // Deducciones cuota
+  const dedsT  = esT ? getDedsCuota() : {mat:0, f81:0, and:0};
+  const andC   = esT ? 0 : getConyugeDedsCuota();
+  const cLiq   = Math.max(cInt - dedsT.and - andC, 0);
+
+  // Retenciones y pagos
+  const retT   = esT ? v('ret_trabajo') : v('c_ret_trabajo');
+  const retCM  = esT ? v('ret_cap_mob') : v('c_ret_cap_mob');
+  const retA   = esT ? v('retenciones_soportadas') : v('c_ret_actividad');
+  const pagos  = esT ? v('p1t')+v('p2t')+v('p3t') : 0;
+  const mat    = esT ? dedsT.mat : 0;
+  const f81    = esT ? dedsT.f81 : 0;
+
+  const totalDed = retT + retCM + retA + pagos + mat + f81;
+  const resultado = cLiq - totalDed;
+
+  return {baseGen, baseAh, mT, cInt, cLiq, resultado, redPrev, rdTNeto, rendNeto, capI, capM, ganP, retT, retCM, retA, pagos, mat, f81, andCuota: dedsT.and + andC};
+}
+
+// ─── LIQUIDACIÓN CONJUNTA ─────────────────────────────────────────────────────
+function liquidarConjunta() {
+  const {rendNeto, redInicio, redRB} = getRendNeto();
+  const prev = getPrevision();
+
+  // Rentas titular
+  const rdT    = v('rend_trabajo');
+  const capI   = v('cap_inmob');
+  const capM   = v('cap_mob');
+  const ganP   = v('ganancias');
+  let redT=0; if(rdT>0&&rdT<=13115)redT=5565; else if(rdT<=16825)redT=5565-1.5*(rdT-13115);
+  const rdTNeto = Math.max(rdT-redT,0);
+
+  // Rentas cónyuge
+  const cRdT   = v('c_rend_trabajo');
+  const cCapI  = v('c_cap_inmob');
+  const cCapM  = v('c_cap_mob');
+  const cGanP  = v('c_ganancias');
+  const cActiv = v('c_rend_actividad');
+  let cRedT=0; if(cRdT>0&&cRdT<=13115)cRedT=5565; else if(cRdT<=16825)cRedT=5565-1.5*(cRdT-13115);
+  const cRdTNeto = Math.max(cRdT-cRedT,0);
+
+  // Reducción conjunta art. 84.2.2ª: 3.400 €
+  const redConj = 3400;
+
+  // Previsión social: suma de ambos cónyuges
+  const prevT = prev.redBase + prev.redConyuge;
+  const prevC = getConyugePrevision();
+
+  // Base general conjunta
+  const baseGenBruta = Math.max(rendNeto + rdTNeto + capI + cActiv + cRdTNeto + cCapI - redConj, 0);
+  const baseGen      = Math.max(baseGenBruta - prevT - prevC, 0);
+  const baseAh       = Math.max(capM + ganP + cCapM + cGanP, 0);
+
+  // Mínimos conjuntos (suma de ambos titulares, art. 84.3 LIRPF)
+  const mP  = minP() + minPC();
+  const mD  = minD();
+  const mA  = minA();
+  const mT  = mP + mD + mA;
+
+  const cGen = esc(baseGen,ESCALA) - esc(Math.min(mT,baseGen),ESCALA);
+  const cAh  = esc(baseAh, ESCALA_AH);
+  const cInt = Math.max(cGen+cAh, 0);
+
+  // Deducciones cuota conjuntas
+  const dedsT = getDedsCuota();
+  const andC  = getConyugeDedsCuota();
+  const cLiq  = Math.max(cInt - dedsT.and - andC, 0);
+
+  // Retenciones y pagos ambos
+  const retT   = v('ret_trabajo') + v('c_ret_trabajo');
+  const retCM  = v('ret_cap_mob') + v('c_ret_cap_mob');
+  const retA   = v('retenciones_soportadas') + v('c_ret_actividad');
+  const pagos  = v('p1t')+v('p2t')+v('p3t');
+  const mat    = dedsT.mat;
+  const f81    = dedsT.f81;
+
+  const totalDed = retT + retCM + retA + pagos + mat + f81;
+  const resultado = cLiq - totalDed;
+
+  return {baseGen, baseAh, mT, cInt, cLiq, resultado, redConj, prevT, prevC, mP, mD, mA, retT, retCM, retA, pagos, mat, f81, andCuota: dedsT.and+andC};
+}
+
+function calcularDeclaracion() {
+  if(!document.getElementById('tab-declaracion').classList.contains('active')) return;
+
+  const {redInicio, redRB} = getRendNeto();
+  const hayConyugeDatos = v('c_rend_trabajo')||v('c_rend_actividad')||v('c_cap_mob')||v('c_cap_inmob')||v('c_ganancias');
+
+  const indT = liquidarIndividual('t');
+  const indC = liquidarIndividual('c');
+  const conj = liquidarConjunta();
+
+  const totalInd = indT.resultado + indC.resultado;
+  const totalConj = conj.resultado;
+  const ahorro = totalInd - totalConj; // positivo = conjunta mejor, negativo = individual mejor
+  const conjuntaMejor = ahorro > 0;
+
+  function rfCard(resultado, label) {
+    const ing = resultado > 0;
+    return `<div style="margin-top:10px;">
+      <div style="font-size:10px;color:var(--text2);margin-bottom:4px;">${label}</div>
+      <div style="font-size:22px;font-weight:600;font-family:var(--mono);color:${ing?'var(--red)':'var(--green)'};">${fmt(Math.abs(resultado))}</div>
+      <span class="badge ${ing?'badge-red':'badge-green'}" style="margin-top:4px;display:inline-block;">${ing?'A INGRESAR':'A DEVOLVER'}</span>
+    </div>`;
+  }
+
+  function detalleRows(liq, nombre) {
+    let h = `<div class="block" style="margin-top:12px;">
+      <div class="block-title">Detalle — ${nombre}</div>
+      <div class="result-table">
+        <div class="result-row section-header"><span>Rentas e integración</span></div>
+        <div class="result-row"><span class="lbl">Rdto. actividad</span><span class="val">${fmt(liq.rendNeto||v('c_rend_actividad'))}</span></div>
+        <div class="result-row"><span class="lbl">Rdto. trabajo neto</span><span class="val">${fmt(liq.rdTNeto)}</span></div>
+        <div class="result-row"><span class="lbl">Capital inmobiliario</span><span class="val">${fmt(liq.capI)}</span></div>`;
+    if(liq.redPrev>0) h+=`<div class="result-row"><span class="lbl c-green">— Previsión social (base)</span><span class="val c-green">− ${fmt(liq.redPrev)}</span></div>`;
+    h+=`<div class="result-row section-header"><span>Cuota y mínimos</span></div>
+        <div class="result-row"><span class="lbl">Base general</span><span class="val">${fmt(liq.baseGen)}</span></div>
+        <div class="result-row"><span class="lbl">Base ahorro</span><span class="val">${fmt(liq.baseAh)}</span></div>
+        <div class="result-row"><span class="lbl">Mínimo personal y familiar</span><span class="val">${fmt(liq.mT)}</span></div>
+        <div class="result-row"><span class="lbl">Cuota íntegra</span><span class="val">${fmt(liq.cInt)}</span></div>
+        <div class="result-row"><span class="lbl">Deducciones cuota</span><span class="val">− ${fmt(liq.andCuota)}</span></div>
+        <div class="result-row"><span class="lbl">Cuota líquida</span><span class="val">${fmt(liq.cLiq)}</span></div>
+        <div class="result-row section-header"><span>Pagos a cuenta</span></div>
+        <div class="result-row"><span class="lbl">Retenciones y pagos fraccionados</span><span class="val">− ${fmt(liq.retT+liq.retCM+liq.retA+liq.pagos+(liq.mat||0)+(liq.f81||0))}</span></div>
+        <div class="result-row total"><span class="lbl">Resultado</span><span class="val" style="color:${liq.resultado>0?'var(--red)':'var(--green)'};">${fmt(Math.abs(liq.resultado))} ${liq.resultado>0?'▲ ingresar':'▼ devolver'}</span></div>
+      </div>
+    </div>`;
+    return h;
+  }
+
+  function detalleConjunta(liq) {
+    let h = `<div class="block" style="margin-top:12px;">
+      <div class="block-title">Detalle — Tributación conjunta</div>
+      <div class="result-table">
+        <div class="result-row section-header"><span>Rentas integradas (ambos)</span></div>
+        <div class="result-row"><span class="lbl">Rdución tributación conjunta (art. 84.2.2ª)</span><span class="val c-green">− ${fmt(liq.redConj)}</span></div>
+        <div class="result-row"><span class="lbl">Previsión social (titular + cónyuge)</span><span class="val c-green">− ${fmt(liq.prevT+liq.prevC)}</span></div>
+        <div class="result-row section-header"><span>Cuota y mínimos</span></div>
+        <div class="result-row"><span class="lbl">Base general</span><span class="val">${fmt(liq.baseGen)}</span></div>
+        <div class="result-row"><span class="lbl">Base ahorro</span><span class="val">${fmt(liq.baseAh)}</span></div>
+        <div class="result-row"><span class="lbl">Mínimo personal ambos (arts. 57–59)</span><span class="val">${fmt(liq.mP)}</span></div>
+        <div class="result-row"><span class="lbl">Mínimo descendientes</span><span class="val">${fmt(liq.mD)}</span></div>
+        <div class="result-row"><span class="lbl">Mínimo ascendientes</span><span class="val">${fmt(liq.mA)}</span></div>
+        <div class="result-row"><span class="lbl">Cuota íntegra</span><span class="val">${fmt(liq.cInt)}</span></div>
+        <div class="result-row"><span class="lbl">Deducciones cuota (ambos)</span><span class="val">− ${fmt(liq.andCuota)}</span></div>
+        <div class="result-row"><span class="lbl">Cuota líquida</span><span class="val">${fmt(liq.cLiq)}</span></div>
+        <div class="result-row section-header"><span>Pagos a cuenta (ambos)</span></div>
+        <div class="result-row"><span class="lbl">Retenciones y pagos fraccionados</span><span class="val">− ${fmt(liq.retT+liq.retCM+liq.retA+liq.pagos+(liq.mat||0)+(liq.f81||0))}</span></div>
+        <div class="result-row total"><span class="lbl">Resultado conjunto</span><span class="val" style="color:${liq.resultado>0?'var(--red)':'var(--green)'};">${fmt(Math.abs(liq.resultado))} ${liq.resultado>0?'▲ ingresar':'▼ devolver'}</span></div>
+      </div>
+    </div>`;
+    return h;
+  }
+
+  let html = '';
+
+  if(hayConyugeDatos) {
+    // Tarjeta recomendación
+    html += `<div class="recomendacion">
+      <div class="icon">${conjuntaMejor?'✅':'💡'}</div>
+      <div class="texto">
+        <h4>${conjuntaMejor ? 'Tributación conjunta recomendada' : 'Tributación individual recomendada'}</h4>
+        <p>${conjuntaMejor
+          ? `La tributación conjunta ahorra ${fmt(Math.abs(ahorro))} respecto a la suma de las individuales.`
+          : `La tributación individual ahorra ${fmt(Math.abs(ahorro))} respecto a la conjunta. La reducción de 3.400 € (art. 84) no compensa la progresividad aplicada sobre las rentas acumuladas.`
+        }</p>
+      </div>
+    </div>`;
+
+    // Comparativa lado a lado
+    html += `<div class="comparativa-grid">
+      <div class="comp-card ${!conjuntaMejor?'winner':'loser'}">
+        <h3>Individual <span style="font-size:10px;font-weight:400;">Suma ambos</span></h3>
+        ${rfCard(indT.resultado, sel('nombre')||'Titular')}
+        ${rfCard(indC.resultado, sel('c_nombre')||'Cónyuge')}
+        <div style="border-top:1px solid var(--border);margin-top:12px;padding-top:10px;">
+          <div style="font-size:11px;color:var(--text2);">Total suma individual</div>
+          <div style="font-size:20px;font-weight:600;font-family:var(--mono);color:${totalInd>0?'var(--red)':'var(--green)'};">${fmt(Math.abs(totalInd))}</div>
+          ${!conjuntaMejor?`<div class="ahorro">✓ Ahorra ${fmt(Math.abs(ahorro))}</div>`:''}
+        </div>
+      </div>
+      <div class="comp-card ${conjuntaMejor?'winner':'loser'}">
+        <h3>Conjunta <span style="font-size:10px;font-weight:400;">Art. 84 LIRPF</span></h3>
+        ${rfCard(totalConj, 'Resultado declaración conjunta')}
+        <div style="margin-top:10px;font-size:11px;color:var(--text2);line-height:1.6;">
+          Rdción. art. 84: ${fmt(3400)}<br>
+          Base general: ${fmt(conj.baseGen)}<br>
+          Cuota íntegra: ${fmt(conj.cInt)}
+        </div>
+        ${conjuntaMejor?`<div class="ahorro" style="margin-top:10px;">✓ Ahorra ${fmt(Math.abs(ahorro))}</div>`:''}
+      </div>
+    </div>`;
+
+    html += `<details style="margin:12px 0;"><summary style="cursor:pointer;font-size:12px;font-weight:500;padding:8px 0;">Ver detalle completo de liquidaciones</summary>`;
+    html += detalleRows({...indT, rendNeto: getRendNeto().rendNeto}, sel('nombre')||'Titular');
+    html += detalleRows({...indC, rendNeto: v('c_rend_actividad'), rdTNeto: Math.max(v('c_rend_trabajo')-(v('c_rend_trabajo')>0&&v('c_rend_trabajo')<=13115?5565:v('c_rend_trabajo')<=16825?5565-1.5*(v('c_rend_trabajo')-13115):0),0), capI: v('c_cap_inmob'), capM: v('c_cap_mob'), ganP: v('c_ganancias')}, sel('c_nombre')||'Cónyuge');
+    html += detalleConjunta(conj);
+    html += `</details>`;
+
+  } else {
+    // Sin datos de cónyuge: solo individual del titular
+    html += `<div class="alert alert-info">No se han introducido datos del cónyuge. Introduce sus rentas en la pestaña anterior para ver la comparativa individual/conjunta.</div>`;
+    const liq = indT;
+    html += `<div class="metric-grid">
+      <div class="metric"><div class="label">Base general</div><div class="value">${fmt(liq.baseGen)}</div></div>
+      <div class="metric"><div class="label">Base ahorro</div><div class="value">${fmt(liq.baseAh)}</div></div>
+      <div class="metric"><div class="label">Cuota íntegra</div><div class="value">${fmt(liq.cInt)}</div></div>
+      <div class="metric"><div class="label">Cuota líquida</div><div class="value">${fmt(liq.cLiq)}</div></div>
+    </div>`;
+    html += detalleRows({...liq, rendNeto: getRendNeto().rendNeto}, sel('nombre')||'Titular');
+    const ing = liq.resultado > 0;
+    html += `<div class="resultado-final ${ing?'ingreso':'devolucion'}" style="margin-top:16px;">
+      <div><div class="rf-label">Resultado de la declaración (individual)</div>
+        <div class="rf-value" style="color:${ing?'var(--red)':'var(--green)'};">${fmt(Math.abs(liq.resultado))}</div></div>
+      <span class="badge ${ing?'badge-red':'badge-green'}" style="font-size:13px;padding:6px 14px;">${ing?'A INGRESAR':'A DEVOLVER'}</span>
+    </div>`;
+  }
+
+  html += `<div class="alert alert-warn" style="margin-top:12px;font-size:11px;">Escala régimen común (estatal + autonómico tipo Andalucía 2025). Los mínimos por descendientes y ascendientes se asignan íntegramente al titular en la comparativa; en declaraciones reales pueden distribuirse entre los cónyuges (art. 61 LIRPF). Verificar límites de base imponible en deducciones autonómicas.</div>`;
+
+  const el=document.getElementById('resultado-declaracion'); if(el) el.innerHTML=html;
+}
+
+// Init
+actualizarFormulario();
+calcular();
+calcularDeducciones();
+</script>
+</body>
+</html>
